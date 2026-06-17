@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.evaluatoroptimizer.ckMapper.GpsTrackMapper">
+
+    <!-- 更新：CK专用 ALTER TABLE UPDATE -->
+    <update id="updateAbnormalSpeed">
+        ALTER TABLE gps_track
+        UPDATE speed = 60.0
+        WHERE vehicle_id = #{vehicleId}
+          AND toDate(create_time) = today()
+          AND speed > #{limitSpeed}
+    </update>
+
+    <!-- 删除：CK专用 ALTER TABLE DELETE -->
+    <delete id="deleteStopTrack">
+        ALTER TABLE gps_track
+        DELETE WHERE vehicle_id = #{vehicleId}
+                 AND toDate(create_time) = today()
+                 AND speed = 0
+    </delete>
+
+    <!-- 条件查询 -->
+    <select id="selectByVehicleTime" resultType="com.example.evaluatoroptimizer.entity.GpsTrack">
+        SELECT vehicle_id, lon, lat, speed, create_time
+        FROM gps_track
+        WHERE vehicle_id = #{vehicleId}
+          AND create_time BETWEEN #{start} AND #{end}
+        ORDER BY create_time DESC
+    </select>
+
+    <insert id="insertBatch">
+        INSERT INTO gps_track (vehicle_id, lon, lat, speed, create_time)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.vehicleId}, #{item.lon}, #{item.lat}, #{item.speed}, #{item.createTime})
+        </foreach>
+    </insert>
+</mapper>

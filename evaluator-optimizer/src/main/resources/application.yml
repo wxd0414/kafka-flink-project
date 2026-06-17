@@ -1,0 +1,96 @@
+spring:
+  # Kafka 配置
+  kafka:
+    bootstrap-servers: 192.168.228.125:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      # 必须加这堆超时，解决元数据更新失败
+      properties:
+        shturl.cc/MbgFyeNROlXu8cX: 60000
+        shturl.cc/3aFKWW1r: 45000
+        shturl.cc/QhCqkaY0dMfc: 60000
+        retry.backoff.ms: 1000
+        retries: 3                     # Kafka 发送失败自动重试次数
+        acks: all                      # 等待所有副本确认，保证消息不丢
+
+  # Redis 配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: 123456
+
+  # 主数据源 MySQL（业务库）
+  datasource:
+    # ClickHouse 时序数据源
+    clickhouse:
+      driver-class-name: com.clickhouse.jdbc.ClickHouseDriver
+      jdbc-url: jdbc:clickhouse://192.168.228.125:8123/default?use_server_timezone=true&server_timezone=Asia/Shanghai&async_insert=1
+      username: admin
+      password: Click@123456
+
+
+  main:
+    allow-bean-definition-overriding: true
+  # 指定监听的 prompt 配置
+  config:
+    import:
+      - "optional:nacos:prompt-config.json"
+
+  ai:
+    dashscope:
+      api-key: sk-4057acd495c4439b885f543b85be8e05
+      chat:
+        options:
+          #model: qwen-turbo
+          model: qwen-plus
+          #responseFormat:
+            #全局要求json 先注释掉
+            #type: json_object
+
+
+    #开启 nacos 提示词配置
+    nacos:
+      prompt:
+        template:
+          enabled: true
+    alibaba:
+      toolcalling:
+        weather:
+          api-key: 879e7dfa6ffcfb9ad98a1c80841e6d03  #高德地图的api-key有额度
+
+
+
+
+  nacos:
+    # ✅ Nacos 服务地址（必须配置！）
+    server-addr: 192.168.228.125:8848
+
+
+logging:
+  level:
+    org.springframework.ai: DEBUG
+
+# API统计配置
+api:
+  stats:
+    enabled: true
+    kafka-topic: api-call-events
+    window-size-minutes: 10
+    window-slide-minutes: 1
+    checkpoint-interval-seconds: 60    # Checkpoint 间隔（秒），保证状态容错
+    redis-host: localhost
+    redis-port: 6379
+    redis-password: 123456
+
+
+# MyBatis-Plus 全局配置（仅保留通用配置，移除mapper-locations）
+mybatis-plus:
+  # 实体类别名包保留可用
+  type-aliases-package: com.example.evaluatoroptimizer.entity
+  configuration:
+    map-underscore-to-camel-case: true # 自动下划线转驼峰
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 打印SQL日志
+
+
